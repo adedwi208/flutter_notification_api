@@ -189,7 +189,7 @@ def list_notifications():
         (limit,),
     )
     for r in rows:
-        r.pop("fcm_response", None)  # terlalu panjang untuk daftar
+        r.pop("fcm_response", None)
     return ok([clean_notification(r) for r in rows])
 
 
