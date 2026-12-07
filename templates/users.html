@@ -86,7 +86,11 @@ async function loadUsers() {
 }
 
 async function openUser(id) {
-    const { data: u } = await api('GET', `/api/users/${id}`);
+    const [{ data: u }, { data: notifs }] = await Promise.all([
+        api('GET', `/api/users/${id}`),
+        api('GET', `/api/users/${id}/notifications`),
+    ]);
+
     currentId = id;
     $('editEmail').textContent = u.email;
     $('fName').value = u.name || '';
@@ -98,6 +102,28 @@ async function openUser(id) {
     $('fActive').checked = u.is_active;
     $('fDevices').textContent = `${u.devices.length} device · menerima ${u.notification_stats.received} notifikasi, ` +
         `${u.notification_stats.read_count} sudah dibaca`;
+
+    // Render daftar notifikasi user (Bonus)
+    if (!notifs.length) {
+        $('fNotifList').innerHTML = '<p class="muted">Belum ada notifikasi yang diterima user ini.</p>';
+    } else {
+        $('fNotifList').innerHTML = `
+            <table>
+                <thead><tr><th>Judul</th><th>Pesan</th><th>Status</th><th>Waktu</th></tr></thead>
+                <tbody>
+                    ${notifs.map(n => `
+                        <tr>
+                            <td><strong>${esc(n.title)}</strong></td>
+                            <td>${esc(n.body)}</td>
+                            <td>${n.is_read
+                                ? `<span class="badge blue">Dibaca (${formatDate(n.read_at)})</span>`
+                                : '<span class="badge red">Belum dibaca</span>'}</td>
+                            <td class="muted">${formatDate(n.created_at)}</td>
+                        </tr>`).join('')}
+                </tbody>
+            </table>`;
+    }
+
     $('editMsg').hidden = true;
     $('editCard').hidden = false;
     $('editCard').scrollIntoView({ behavior: 'smooth' });
