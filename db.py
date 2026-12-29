@@ -44,9 +44,11 @@ def query_one(sql: str, params=()) -> dict | None:
         return cur.fetchone()
 
 
-def execute(sql: str, params=()) -> int:
-    """INSERT / UPDATE / DELETE.
-    Mengembalikan id baru (untuk INSERT) atau jumlah baris yang berubah."""
+def execute_many(sql: str, rows: list) -> int:
+    """[Materi 12] INSERT banyak baris sekaligus (contoh: ribuan titik GPS).
+    Jauh lebih cepat daripada memanggil execute() satu per satu."""
+    if not rows:
+        return 0
     with get_db().cursor() as cur:
-        cur.execute(sql, params)
-        return cur.lastrowid or cur.rowcount
+        return cur.executemany(sql, rows)
+
